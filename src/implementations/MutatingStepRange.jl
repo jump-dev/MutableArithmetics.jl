@@ -24,13 +24,6 @@ end
 
 Base.step(r::MutatingStepRange) = r.step
 
-function Base.unsafe_length(r::MutatingStepRange)
-    n = Integer(div((r.stop - r.start) + r.step, r.step))
-    return isempty(r) ? zero(n) : n
-end
-
-Base.length(r::MutatingStepRange) = Base.unsafe_length(r)
-
 function Base.isempty(r::MutatingStepRange)
     return (r.start != r.stop) & ((r.step > zero(r.step)) != (r.stop > r.start))
 end

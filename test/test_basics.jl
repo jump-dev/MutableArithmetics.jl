@@ -119,6 +119,14 @@ test_mutating_step_range_Int() = _test_mutating_step_range(Int)
 
 test_mutating_step_range_BigInt() = _test_mutating_step_range(BigInt)
 
+function test_mutating_step_range_length()
+    r = MA.MutatingStepRange(Int8(-100), Int8(2), Int8(100))
+    @test length(r) === 101
+    r = MA.MutatingStepRange(typemin(Int), 2, 0)
+    @test length(r) == length(typemin(Int):2:0)
+    return
+end
+
 function test_Zero()
     z = MA.Zero()
     @test zero(MA.Zero) isa MA.Zero
