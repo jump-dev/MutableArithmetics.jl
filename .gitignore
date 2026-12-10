@@ -3,6 +3,7 @@
 *.jl.mem
 .DS_Store
 /Manifest.toml
+/test/invalidations/Manifest.toml
 /dev/
 /docs/build/
 /docs/site/

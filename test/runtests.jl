@@ -8,6 +8,10 @@ using Test
 
 is_test(f) = startswith(f, "test_") && endswith(f, ".jl")
 
-@testset "$file" for file in filter(is_test, readdir(@__DIR__))
-    include(joinpath(@__DIR__, file))
+if ARGS == ["invalidations"]
+    include("invalidations/runtests.jl")
+else
+    @testset "$file" for file in filter(is_test, readdir(@__DIR__))
+        include(joinpath(@__DIR__, file))
+    end
 end
