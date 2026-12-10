@@ -9,24 +9,38 @@
 # discussion in the julialang/julia issue #39008:
 # https://github.com/JuliaLang/julia/issues/39008
 
-struct MutatingStepRange{T,S} <: OrdinalRange{T,S}
-    start::T
-    step::S
-    stop::T
-    function MutatingStepRange{T,S}(start::T, step::S, stop::T) where {T,S}
-        return new(start, step, Base.steprange_last(start, step, stop))
+struct MutatingStepRange{T<:Number,S} <: AbstractRange{T}
+    range::StepRange{T,S}
+    function MutatingStepRange{T,S}(
+        start::T,
+        step::S,
+        stop::T,
+    ) where {T<:Number,S}
+        return new{T,S}(StepRange{T,S}(start, step, stop))
     end
 end
 
-function MutatingStepRange(start::T, step::S, stop::T) where {T,S}
+function MutatingStepRange(start::T, step::S, stop::T) where {T<:Number,S}
     return MutatingStepRange{T,S}(start, step, stop)
 end
 
-Base.step(r::MutatingStepRange) = r.step
+Base.parent(r::MutatingStepRange) = getfield(r, :range)
 
-function Base.isempty(r::MutatingStepRange)
-    return (r.start != r.stop) & ((r.step > zero(r.step)) != (r.stop > r.start))
+# Expose the same start, step, and stop properties as the wrapped range.
+function Base.getproperty(r::MutatingStepRange, name::Symbol)
+    return getproperty(parent(r), name)
 end
+
+function Base.propertynames(r::MutatingStepRange, private::Bool = false)
+    return propertynames(parent(r), private)
+end
+
+Base.first(r::MutatingStepRange) = first(parent(r))
+Base.last(r::MutatingStepRange) = last(parent(r))
+Base.step(r::MutatingStepRange) = step(parent(r))
+Base.length(r::MutatingStepRange) = length(parent(r))
+Base.isempty(r::MutatingStepRange) = isempty(parent(r))
+Base.reverse(r::MutatingStepRange) = reverse(parent(r))
 
 function Base.iterate(r::MutatingStepRange)
     if isempty(r)

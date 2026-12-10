@@ -44,3 +44,15 @@ jobs:
         with:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
+  invalidations:
+    name: Import invalidations (Julia 1.13.4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.13.4'
+          arch: x64
+      - uses: julia-actions/cache@v3
+      - run: julia --project=test/invalidations -e 'import Pkg; Pkg.instantiate()'
+      - run: julia --startup-file=no --project=test/invalidations test/runtests.jl invalidations

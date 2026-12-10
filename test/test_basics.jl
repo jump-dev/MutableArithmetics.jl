@@ -127,6 +127,46 @@ function test_mutating_step_range_length()
     return
 end
 
+function test_mutating_step_range_interface()
+    r = MA.MutatingStepRange{Int,Int8}(8, Int8(-3), 1)
+    @test r isa AbstractRange{Int}
+    @test (r.start, r.step, r.stop) === (8, Int8(-3), 2)
+    @test propertynames(r) == (:start, :step, :stop)
+    @test (first(r), step(r), last(r)) === (8, Int8(-3), 2)
+    @test copy(r) === r
+    @test r[:] === r
+    @test size(r) == (3,)
+    @test r[2] == 5
+    @test_throws BoundsError r[4]
+    @test reverse(r) === StepRange(2, Int8(3), 8)
+    empty_range = MA.MutatingStepRange(3, 1, 1)
+    @test isempty(empty_range)
+    @test iterate(empty_range) === nothing
+    return
+end
+
+function test_mutating_step_range_iteration_state()
+    start = big(2)
+    r = MA.MutatingStepRange(start, big(3), big(9))
+    for materialize in (collect, Vector, Array)
+        values = materialize(r)
+        @test values[1] === values[3]
+        @test values == [8, 8, 8]
+    end
+    x, state = iterate(r)
+    y, _ = iterate(r, state)
+    @test x === y
+    @test x == 5
+    @test start == 2
+    @test first(iterate(r)) == 2
+    return
+end
+
+function test_mutating_step_range_char()
+    @test_throws MethodError MA.MutatingStepRange('a', 2, 'f')
+    return
+end
+
 function test_Zero()
     z = MA.Zero()
     @test zero(MA.Zero) isa MA.Zero
